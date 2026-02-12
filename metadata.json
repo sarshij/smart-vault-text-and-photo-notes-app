@@ -1,0 +1,6 @@
+
+{
+  "name": "SmartVault Notes",
+  "description": "A modern, offline-first notes app that feels native. All data stays local. Features pinned notes, a trash bin, and secure, PIN-locked hidden notes.",
+  "requestFramePermissions": []
+}
