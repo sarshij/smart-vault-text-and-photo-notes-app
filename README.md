@@ -1,5 +1,7 @@
 # 📝 SmartVault - Advanced Notes CRUD Application
 
+![SmartVault Preview](public/assets/icons/previewnotes.png)
+
 > A **modern, feature-rich note-taking application** built with React, TypeScript, and Vite. Supports full **CRUD operations** (Create, Read, Update, Delete) with advanced features like tags, color customization, multiple images, vault security, and optional AI-powered image enhancement.
 
 ![React](https://img.shields.io/badge/React-19.1.1-61DAFB?style=for-the-badge&logo=react&logoColor=black)

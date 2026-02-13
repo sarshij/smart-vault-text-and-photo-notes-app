@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://notes.sarshijkarn.com.np/sitemap.xml
