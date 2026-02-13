@@ -1,203 +1,200 @@
+/**
+ * SmartVault Notes - Main App Component
+ * Premium UI/UX Redesign
+ * Built by SARSHIJ KARN
+ */
+
 import React, { useState, useEffect, useMemo } from 'react';
-import { Note, View } from './types';
+import { Note, View, NoteStatistics } from './types';
+import { getStorageUsage } from './utils/utils';
 import Header from './components/Header';
 import NoteCard from './components/NoteCard';
 import NoteEditor from './components/NoteEditor';
+import Statistics from './components/Statistics';
+import ErrorBoundary from './components/ErrorBoundary';
 import PlusIcon from './components/icons/PlusIcon';
 import PinLockModal from './PinLockModal';
 import TutorialModal from './TutorialModal';
-import LockIcon from './LockIcon';
+import LockIcon from './components/icons/LockIcon';
 
 const App: React.FC = () => {
-    const [notes, setNotes] = useState<Note[]>(() => {
-        try {
-            const savedNotes = localStorage.getItem('notes');
-            return savedNotes ? JSON.parse(savedNotes) : [];
-        } catch (error) {
-            console.error("Could not parse notes from localStorage", error);
-            return [];
-        }
-    });
-    const [view, setView] = useState<View>('notes');
-    const [searchQuery, setSearchQuery] = useState('');
-    const [editingNote, setEditingNote] = useState<Note | null>(null);
-    const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [notes, setNotes] = useState<Note[]>(() => {
+    try {
+      const savedNotes = localStorage.getItem('notes');
+      return savedNotes ? JSON.parse(savedNotes) : [];
+    } catch (error) {
+      console.error("Storage parse error", error);
+      return [];
+    }
+  });
 
-    // Vault state
-    const [vaultPin, setVaultPin] = useState<string | null>(() => localStorage.getItem('vaultPin'));
-    const [isVaultUnlocked, setIsVaultUnlocked] = useState(false);
-    const [isPinModalOpen, setIsPinModalOpen] = useState(false);
+  const [view, setView] = useState<View>('notes');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [editingNote, setEditingNote] = useState<Note | null>(null);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [error, setError] = useState<string>('');
+  const [vaultPin, setVaultPin] = useState<string | null>(() => localStorage.getItem('vaultPin'));
+  const [isVaultUnlocked, setIsVaultUnlocked] = useState(false);
+  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
+  const [showTutorial, setShowTutorial] = useState(() => !localStorage.getItem('tutorialSeen'));
 
-    // Tutorial state
-    const [showTutorial, setShowTutorial] = useState(() => !localStorage.getItem('tutorialSeen'));
+  useEffect(() => {
+    try {
+      localStorage.setItem('notes', JSON.stringify(notes));
+    } catch (err) {
+      setError("Storage full! Unable to save changes.");
+    }
+  }, [notes]);
 
-    useEffect(() => {
-        localStorage.setItem('notes', JSON.stringify(notes));
-    }, [notes]);
+  const handleSaveNote = (noteData: Omit<Note, 'createdAt' | 'updatedAt' | 'status'>) => {
+    const now = new Date().toISOString();
+    const existingIndex = notes.findIndex(n => n.id === noteData.id);
+    if (existingIndex > -1) {
+      const updated = [...notes];
+      updated[existingIndex] = { ...notes[existingIndex], ...noteData, updatedAt: now };
+      setNotes(updated);
+    } else {
+      const newNote: Note = { ...noteData, status: 'active', createdAt: now, updatedAt: now };
+      setNotes([newNote, ...notes]);
+    }
+  };
 
-    const handleSaveNote = (noteData: Omit<Note, 'createdAt' | 'updatedAt' | 'status'>) => {
-        const now = new Date().toISOString();
-        const existingNoteIndex = notes.findIndex(n => n.id === noteData.id);
+  const filteredNotes = useMemo(() => {
+    let result = view === 'trash' 
+      ? notes.filter(n => n.status === 'trashed')
+      : notes.filter(n => n.status === 'active' && (isVaultUnlocked || !n.isHidden));
 
-        if (existingNoteIndex > -1) {
-            const updatedNotes = [...notes];
-            updatedNotes[existingNoteIndex] = {
-                ...notes[existingNoteIndex],
-                ...noteData,
-                updatedAt: now,
-            };
-            setNotes(updatedNotes);
-        } else {
-            const newNote: Note = {
-                ...noteData,
-                status: 'active',
-                createdAt: now,
-                updatedAt: now,
-            };
-            setNotes(prevNotes => [newNote, ...prevNotes]);
-        }
-    };
-
-    const handleTogglePin = (id: string) => {
-        setNotes(notes.map(note => note.id === id ? { ...note, isPinned: !note.isPinned, updatedAt: new Date().toISOString() } : note));
-    };
-    
-    const handleTrashNote = (id: string) => {
-        setNotes(notes.map(note => note.id === id ? { ...note, status: 'trashed', isPinned: false, updatedAt: new Date().toISOString() } : note));
-    };
-    
-    const handleRestoreNote = (id: string) => {
-        setNotes(notes.map(note => note.id === id ? { ...note, status: 'active', updatedAt: new Date().toISOString() } : note));
-    };
-
-    const handleDeletePermanent = (id: string) => {
-        setNotes(notes.filter(note => note.id !== id));
-    };
-
-    const openEditor = (note: Note | null = null) => {
-        setEditingNote(note);
-        setIsEditorOpen(true);
-    };
-
-    const filteredNotes = useMemo(() => {
-        let notesToDisplay: Note[];
-
-        if (view === 'trash') {
-            notesToDisplay = notes.filter(note => note.status === 'trashed');
-        } else {
-            notesToDisplay = notes.filter(note => note.status === 'active' && (isVaultUnlocked || !note.isHidden));
-        }
-
-        if (searchQuery) {
-            notesToDisplay = notesToDisplay.filter(note => 
-                note.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                note.content.toLowerCase().includes(searchQuery.toLowerCase())
-            );
-        }
-
-        // Pinned notes first, then by date
-        if (view === 'notes') {
-            notesToDisplay.sort((a, b) => {
-                if (a.isPinned && !b.isPinned) return -1;
-                if (!a.isPinned && b.isPinned) return 1;
-                return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
-            });
-        }
-
-        return notesToDisplay;
-    }, [notes, view, searchQuery, isVaultUnlocked]);
-
-    // Vault handlers
-    const handleVaultClick = () => {
-        if (isVaultUnlocked) {
-            setIsVaultUnlocked(false); // Lock the vault
-        } else {
-            setIsPinModalOpen(true); // Open modal to setup or unlock
-        }
-    };
-
-    const handlePinSuccess = (newPin?: string) => {
-        if (newPin) {
-            setVaultPin(newPin);
-            localStorage.setItem('vaultPin', newPin);
-        }
-        setIsVaultUnlocked(true);
-        setIsPinModalOpen(false);
-    };
-    
-    const handleTutorialClose = () => {
-        localStorage.setItem('tutorialSeen', 'true');
-        setShowTutorial(false);
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(n => 
+        n.title.toLowerCase().includes(q) || 
+        n.content.toLowerCase().includes(q) || 
+        n.tags?.some(t => t.toLowerCase().includes(q))
+      );
     }
 
-    return (
-        <div className="bg-background dark:bg-dark-background text-on-surface dark:text-dark-on-surface min-h-screen font-sans">
-            <Header view={view} onSetView={setView} onSearch={setSearchQuery} />
-            
-            <main className="container mx-auto p-4 pt-8">
-                <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-2xl font-semibold">{view === 'notes' ? (isVaultUnlocked ? 'All Notes (Vault Unlocked)' : 'My Notes') : 'Trash'}</h2>
-                     <button 
-                        onClick={handleVaultClick}
-                        className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600"
-                    >
-                        <LockIcon />
-                        {isVaultUnlocked ? 'Vault Unlocked' : 'Unlock Vault'}
-                    </button>
-                </div>
-                
-                {filteredNotes.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                        {filteredNotes.map(note => (
-                            <NoteCard
-                                key={note.id}
-                                note={note}
-                                onEdit={() => openEditor(note)}
-                                onTogglePin={() => handleTogglePin(note.id)}
-                                onTrash={() => handleTrashNote(note.id)}
-                                onRestore={() => handleRestoreNote(note.id)}
-                                onDeletePermanent={() => handleDeletePermanent(note.id)}
-                            />
-                        ))}
-                    </div>
-                ) : (
-                    <div className="text-center py-16">
-                        <p className="text-on-surface-variant dark:text-dark-on-surface-variant">
-                            {view === 'trash' ? 'Trash is empty.' : 'No notes yet. Tap the "+" to create one!'}
-                        </p>
-                    </div>
-                )}
-            </main>
+    if (view === 'notes') {
+      result.sort((a, b) => {
+        if (a.isPinned && !b.isPinned) return -1;
+        if (!a.isPinned && b.isPinned) return 1;
+        return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+      });
+    }
 
-            <button
-                onClick={() => openEditor()}
-                className="fixed bottom-8 right-8 bg-primary text-white p-4 rounded-full shadow-lg hover:bg-primary-dark transition-transform transform hover:scale-110"
-                aria-label="Create new note"
+    return result;
+  }, [notes, view, searchQuery, isVaultUnlocked]);
+
+  const statistics: NoteStatistics = useMemo(() => {
+    const active = notes.filter(n => n.status === 'active');
+    return {
+      totalNotes: active.length,
+      pinnedNotes: active.filter(n => n.isPinned).length,
+      hiddenNotes: active.filter(n => n.isHidden).length,
+      trashedNotes: notes.filter(n => n.status === 'trashed').length,
+      storageUsed: getStorageUsage(),
+    };
+  }, [notes]);
+
+  const handleVaultClick = () => isVaultUnlocked ? setIsVaultUnlocked(false) : setIsPinModalOpen(true);
+  const handlePinSuccess = (newPin?: string) => {
+    if (newPin) { setVaultPin(newPin); localStorage.setItem('vaultPin', newPin); }
+    setIsVaultUnlocked(true);
+    setIsPinModalOpen(false);
+  };
+
+  return (
+    <ErrorBoundary>
+      <div className="min-h-screen">
+        <Header view={view} onSetView={setView} onSearch={setSearchQuery} />
+
+        <main className="container mx-auto px-6 py-10 max-w-7xl">
+          {/* Dashboard Header */}
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12 animate-fade-in">
+            <div className="space-y-1">
+              <h2 className="text-4xl font-black tracking-tight text-on-surface dark:text-dark-on-surface">
+                {view === 'notes' ? (isVaultUnlocked ? 'Secret Vault' : 'General Notes') : 'Recycle Bin'}
+              </h2>
+              <p className="text-on-surface-variant font-bold uppercase tracking-widest text-xs opacity-60 italic">
+                {searchQuery ? `Searching for "${searchQuery}"` : (view === 'notes' ? 'Your personal knowledge vault' : 'Recently deleted memories')}
+              </p>
+            </div>
+            
+            <button 
+              onClick={handleVaultClick}
+              className={`flex items-center gap-3 px-6 py-3 rounded-2xl font-black text-sm transition-all duration-500 shadow-lg ${
+                isVaultUnlocked 
+                ? 'bg-purple-600 text-white shadow-purple-500/30' 
+                : 'glass hover:bg-primary/10 text-on-surface'
+              }`}
             >
-                <PlusIcon />
+              <div className={`p-1.5 rounded-lg bg-white/20 ${isVaultUnlocked ? 'animate-pulse' : ''}`}>
+                <LockIcon className="w-4 h-4" />
+              </div>
+              {isVaultUnlocked ? 'Lock Vault' : 'Unlock Vault'}
             </button>
+          </div>
 
-            {isEditorOpen && (
-                <NoteEditor 
-                    noteToEdit={editingNote} 
-                    onSave={handleSaveNote} 
-                    onClose={() => setIsEditorOpen(false)}
-                    isVaultUnlocked={isVaultUnlocked}
-                />
-            )}
+          {error && (
+            <div className="message message-error mb-8 shadow-2xl relative">
+              <span className="font-black text-xl">⚠️</span>
+              <p className="font-bold">{error}</p>
+              <button onClick={() => setError('')} className="ml-4 opacity-40 hover:opacity-100">×</button>
+            </div>
+          )}
 
-            {isPinModalOpen && (
-                <PinLockModal 
-                    mode={vaultPin ? 'unlock' : 'setup'}
-                    currentPin={vaultPin}
-                    onClose={() => setIsPinModalOpen(false)}
-                    onSuccess={handlePinSuccess}
+          {view === 'notes' && !searchQuery && <Statistics stats={statistics} />}
+
+          {filteredNotes.length > 0 ? (
+            <div className="notes-grid animate-slide-up">
+              {filteredNotes.map(note => (
+                <NoteCard
+                  key={note.id} note={note}
+                  onEdit={() => { setEditingNote(note); setIsEditorOpen(true); }}
+                  onTogglePin={() => setNotes(notes.map(n => n.id === note.id ? { ...n, isPinned: !n.isPinned } : n))}
+                  onTrash={() => setNotes(notes.map(n => n.id === note.id ? { ...n, status: 'trashed', isPinned: false } : n))}
+                  onRestore={() => setNotes(notes.map(n => n.id === note.id ? { ...n, status: 'active' } : n))}
+                  onDeletePermanent={() => { if(confirm('Erase forever?')) setNotes(notes.filter(n => n.id !== note.id)); }}
                 />
-            )}
-            
-            {showTutorial && <TutorialModal onClose={handleTutorialClose} />}
-        </div>
-    );
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-32 text-center animate-fade-in opacity-40">
+              <div className="w-24 h-24 bg-border dark:bg-dark-border rounded-full flex items-center justify-center mb-6 text-4xl">📭</div>
+              <p className="text-xl font-black italic">
+                {searchQuery ? 'Nothing found in the void...' : (view === 'trash' ? 'The archive is clean.' : 'Start your story today.')}
+              </p>
+            </div>
+          )}
+        </main>
+
+        <button
+          onClick={() => { setEditingNote(null); setIsEditorOpen(true); }}
+          className="fab group"
+          aria-label="Create new story"
+        >
+          <div className="group-hover:rotate-90 transition-transform duration-500">
+            <PlusIcon />
+          </div>
+        </button>
+
+        {isEditorOpen && (
+          <NoteEditor 
+            noteToEdit={editingNote} onSave={handleSaveNote} 
+            onClose={() => setIsEditorOpen(false)} isVaultUnlocked={isVaultUnlocked}
+          />
+        )}
+
+        {isPinModalOpen && (
+          <PinLockModal 
+            mode={vaultPin ? 'unlock' : 'setup'} currentPin={vaultPin}
+            onClose={() => setIsPinModalOpen(false)} onSuccess={handlePinSuccess}
+          />
+        )}
+
+        {showTutorial && <TutorialModal onClose={() => { localStorage.setItem('tutorialSeen', 'true'); setShowTutorial(false); }} />}
+      </div>
+    </ErrorBoundary>
+  );
 };
 
 export default App;

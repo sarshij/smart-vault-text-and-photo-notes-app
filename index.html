@@ -6,9 +6,13 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SmartVault Notes</title>
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="SmartVault Notes - A modern, feature-rich CRUD note-taking app with tags, color customization, multiple images, and optional AI enhancement." />
+    <!-- Google Fonts - Inter for modern, clean typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
@@ -16,26 +20,58 @@
         theme: {
           extend: {
             fontFamily: {
-              sans: ['Roboto', 'sans-serif'],
+              sans: ['Inter', 'system-ui', 'sans-serif'],
             },
             colors: {
-              'primary': '#4285F4', // Google Blue
-              'primary-dark': '#3367D6',
-              'secondary': '#34A853', // Google Green
-              'background': '#f8f9fa',
+              // Premium color palette
+              'primary': '#6366f1',       // Indigo
+              'primary-light': '#818cf8',
+              'primary-dark': '#4f46e5',
+              'secondary': '#06b6d4',     // Cyan
+              'secondary-dark': '#0891b2',
+              'accent': '#f59e0b',        // Amber
+              'accent-dark': '#d97706',
+              'success': '#10b981',       // Emerald
+              'danger': '#ef4444',        // Red
+              'warning': '#f59e0b',       // Amber
+              // Light mode
+              'background': '#f0f4ff',
               'surface': '#ffffff',
+              'surface-hover': '#f8fafc',
               'on-primary': '#ffffff',
-              'on-surface': '#202124',
-              'on-surface-variant': '#5f6368',
-              'dark-background': '#202124',
-              'dark-surface': '#303134',
-              'dark-on-surface': '#e8eaed',
-              'dark-on-surface-variant': '#9aa0a6',
+              'on-surface': '#1e293b',
+              'on-surface-variant': '#64748b',
+              'border': '#e2e8f0',
+              // Dark mode
+              'dark-background': '#0f172a',
+              'dark-surface': '#1e293b',
+              'dark-surface-hover': '#334155',
+              'dark-on-surface': '#f1f5f9',
+              'dark-on-surface-variant': '#94a3b8',
+              'dark-border': '#334155',
+            },
+            boxShadow: {
+              'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.15)',
+              'glass-dark': '0 8px 32px 0 rgba(0, 0, 0, 0.3)',
+              'card': '0 1px 3px rgba(0,0,0,0.06), 0 6px 16px rgba(0,0,0,0.04)',
+              'card-hover': '0 4px 12px rgba(0,0,0,0.1), 0 12px 28px rgba(0,0,0,0.08)',
+              'fab': '0 6px 20px rgba(99, 102, 241, 0.4)',
+              'fab-hover': '0 8px 28px rgba(99, 102, 241, 0.5)',
+              'modal': '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+            },
+            borderRadius: {
+              '2xl': '1rem',
+              '3xl': '1.5rem',
             },
             animation: {
               'fade-in': 'fadeIn 0.3s ease-out forwards',
               'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-              'scale-in': 'scaleIn 0.2s ease-out forwards',
+              'scale-in': 'scaleIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+              'float': 'float 3s ease-in-out infinite',
+              'pulse-soft': 'pulseSoft 2s ease-in-out infinite',
+              'shimmer': 'shimmer 2s linear infinite',
+              'bounce-in': 'bounceIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+              'slide-right': 'slideRight 0.3s ease-out forwards',
             },
             keyframes: {
               fadeIn: {
@@ -43,13 +79,37 @@
                 '100%': { opacity: '1' },
               },
               slideUp: {
-                '0%': { transform: 'translateY(50px)', opacity: '0' },
+                '0%': { transform: 'translateY(30px)', opacity: '0' },
                 '100%': { transform: 'translateY(0)', opacity: '1' },
               },
               scaleIn: {
-                '0%': { transform: 'scale(0.8)', opacity: '0' },
+                '0%': { transform: 'scale(0.85)', opacity: '0' },
                 '100%': { transform: 'scale(1)', opacity: '1' },
+              },
+              float: {
+                '0%, 100%': { transform: 'translateY(0px)' },
+                '50%': { transform: 'translateY(-8px)' },
+              },
+              pulseSoft: {
+                '0%, 100%': { opacity: '1' },
+                '50%': { opacity: '0.7' },
+              },
+              shimmer: {
+                '0%': { backgroundPosition: '-200% 0' },
+                '100%': { backgroundPosition: '200% 0' },
+              },
+              bounceIn: {
+                '0%': { transform: 'scale(0)', opacity: '0' },
+                '50%': { transform: 'scale(1.1)' },
+                '100%': { transform: 'scale(1)', opacity: '1' },
+              },
+              slideRight: {
+                '0%': { transform: 'translateX(-20px)', opacity: '0' },
+                '100%': { transform: 'translateX(0)', opacity: '1' },
               }
+            },
+            backdropBlur: {
+              xs: '2px',
             }
           }
         }

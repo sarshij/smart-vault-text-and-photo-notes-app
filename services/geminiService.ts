@@ -1,11 +1,12 @@
 import { GoogleGenAI, Modality } from "@google/genai";
 import type { GenerateContentResponse } from "@google/genai";
 
-if (!process.env.API_KEY) {
-    throw new Error("API_KEY environment variable not set");
-}
-
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+/**
+ * AI service is optional - only initialize if API key is provided.
+ * The app works perfectly without it; AI features are just disabled.
+ */
+const apiKey = typeof process !== 'undefined' && process.env?.API_KEY ? process.env.API_KEY : '';
+const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
 
 export interface EditImageResult {
     editedImage?: {
@@ -20,6 +21,9 @@ export const editImageWithNanoBanana = async (
   mimeType: string,
   prompt: string
 ): Promise<EditImageResult> => {
+  if (!ai) {
+    throw new Error("AI features are not available. Please set GEMINI_API_KEY in your .env file.");
+  }
   try {
     const response: GenerateContentResponse = await ai.models.generateContent({
       model: 'gemini-2.5-flash-image-preview',

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTheme } from './hooks/useTheme';
-import SunIcon from './SunIcon';
-import MoonIcon from './MoonIcon';
+import SunIcon from './components/icons/SunIcon';
+import MoonIcon from './components/icons/MoonIcon';
 
 const ThemeToggle: React.FC = () => {
   const [theme, toggleTheme] = useTheme();

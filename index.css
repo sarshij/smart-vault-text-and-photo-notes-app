@@ -1,0 +1,178 @@
+/* 
+  SmartVault Notes - Premium Global Styles
+  Built by SARSHIJ KARN
+*/
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.3);
+  }
+
+  .dark {
+    --glass-bg: rgba(15, 23, 42, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.1);
+  }
+
+  body {
+    @apply transition-colors duration-300 overflow-x-hidden;
+    background-image: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                      radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                      radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    background-color: #0f172a;
+    background-image: radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.3) 0, transparent 50%), 
+                      radial-gradient(at 50% 0%, rgba(15, 23, 42, 1) 0, transparent 50%), 
+                      radial-gradient(at 100% 0%, rgba(88, 28, 135, 0.2) 0, transparent 50%);
+  }
+
+  body:not(.dark) {
+    background-color: #f0f4ff;
+    background-image: radial-gradient(at 0% 0%, rgba(219, 234, 254, 1) 0, transparent 50%), 
+                      radial-gradient(at 50% 0%, rgba(255, 255, 255, 1) 0, transparent 50%), 
+                      radial-gradient(at 100% 0%, rgba(245, 243, 255, 1) 0, transparent 50%);
+  }
+}
+
+@layer components {
+  /* Premium Glassmorphism */
+  .glass {
+    @apply backdrop-blur-md border shadow-glass;
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+  }
+
+  /* Interactive Cards */
+  .note-card {
+    @apply glass rounded-2xl p-5 relative transition-all duration-500 hover:shadow-card-hover hover:-translate-y-2 cursor-pointer overflow-hidden;
+  }
+
+  .note-card::before {
+    content: '';
+    @apply absolute inset-0 opacity-0 transition-opacity duration-500 bg-gradient-to-br from-white/20 to-transparent pointer-events-none;
+  }
+
+  .note-card:hover::before {
+    @apply opacity-100;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-primary/30 rounded-full hover:bg-primary/50 transition-colors;
+  }
+
+  /* Premium Buttons */
+  .btn-primary {
+    @apply bg-gradient-to-r from-primary to-primary-dark text-white font-bold py-2.5 px-6 rounded-xl 
+           shadow-md transition-all duration-300 hover:shadow-fab hover:-translate-y-0.5 active:translate-y-0;
+  }
+
+  .btn-secondary {
+    @apply glass text-on-surface font-semibold py-2.5 px-6 rounded-xl 
+           transition-all duration-300 hover:bg-surface-hover hover:border-primary/30;
+  }
+
+  /* Form Elements */
+  .input-field {
+    @apply glass bg-white/50 dark:bg-black/20 px-4 py-3 rounded-xl border-border dark:border-dark-border 
+           focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/60 transition-all duration-300;
+  }
+
+  /* Badge System */
+  .badge {
+    @apply px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider;
+  }
+
+  /* Grid Layouts */
+  .notes-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6;
+  }
+
+  /* Statistics Dashboard */
+  .stat-card {
+    @apply glass flex flex-col p-6 rounded-3xl transition-all duration-500 hover:scale-[1.03] hover:shadow-xl relative overflow-hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    @apply absolute -right-4 -bottom-4 w-24 h-24 opacity-10 rounded-full;
+    background: currentColor;
+  }
+
+  .stat-value {
+    @apply text-4xl font-extrabold tracking-tight mb-1;
+  }
+
+  .stat-label {
+    @apply text-xs font-bold uppercase tracking-widest opacity-80;
+  }
+
+  /* Skeleton Loading */
+  .skeleton {
+    @apply animate-pulse bg-gray-200 dark:bg-dark-surface rounded;
+  }
+
+  /* Floating Action Button */
+  .fab {
+    @apply fixed bottom-8 right-8 w-16 h-16 rounded-full bg-gradient-to-br from-primary to-primary-dark 
+           text-white flex items-center justify-center shadow-fab transition-all duration-500 
+           hover:shadow-fab-hover hover:scale-110 active:scale-95 z-50;
+  }
+}
+
+/* Modal Backdrops */
+.modal-overlay {
+  @apply fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-sm bg-black/40 animate-fade-in;
+}
+
+.modal-content {
+  @apply glass w-full max-w-2xl rounded-3xl p-0 shadow-modal animate-scale-in overflow-hidden relative;
+}
+
+/* Image Gallery in Note */
+.image-gallery {
+  @apply grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4;
+}
+
+.image-item {
+  @apply relative aspect-square rounded-xl overflow-hidden group cursor-zoom-in border-2 border-transparent hover:border-primary/50 transition-all;
+}
+
+.image-remove-btn {
+  @apply absolute top-1 right-1 bg-black/60 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500;
+}
+
+/* Animations Helpers */
+.hover-lift { @apply transition-transform duration-300 hover:-translate-y-1; }
+.hover-glow { @apply transition-all duration-300 hover:shadow-[0_0_20px_rgba(99,102,241,0.3)]; }
+
+/* Error/Success Messages */
+.message {
+  @apply fixed top-6 right-6 p-4 rounded-2xl shadow-xl border backdrop-blur-md flex items-center gap-3 animate-slide-right z-[200];
+}
+
+.message-error { @apply bg-red-50/90 border-red-200 text-red-800 dark:bg-red-900/80 dark:border-red-800 dark:text-red-100; }
+.message-success { @apply bg-emerald-50/90 border-emerald-200 text-emerald-800 dark:bg-emerald-900/80 dark:border-emerald-800 dark:text-emerald-100; }
+
+/* Print Styles */
+@media print {
+  body { background: white !important; }
+  .no-print { display: none !important; }
+  .note-card { border: 1px solid #ccc !important; box-shadow: none !important; }
+}
