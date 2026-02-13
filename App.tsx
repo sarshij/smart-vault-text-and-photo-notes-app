@@ -16,6 +16,7 @@ import PlusIcon from './components/icons/PlusIcon';
 import PinLockModal from './PinLockModal';
 import TutorialModal from './TutorialModal';
 import LockIcon from './components/icons/LockIcon';
+import LockOpenIcon from './components/icons/LockOpenIcon';
 
 const App: React.FC = () => {
   const [notes, setNotes] = useState<Note[]>(() => {
@@ -96,6 +97,25 @@ const App: React.FC = () => {
   }, [notes]);
 
   const handleVaultClick = () => isVaultUnlocked ? setIsVaultUnlocked(false) : setIsPinModalOpen(true);
+  
+  const handleExport = () => {
+    try {
+      const exportData = {
+        notes,
+        exportDate: new Date().toISOString(),
+        version: "1.0.0"
+      };
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `smartvault-backup-${new Date().toISOString().split('T')[0]}.json`;
+      link.click();
+    } catch (err) {
+      setError("Export failed. Please try again.");
+    }
+  };
+
   const handlePinSuccess = (newPin?: string) => {
     if (newPin) { setVaultPin(newPin); localStorage.setItem('vaultPin', newPin); }
     setIsVaultUnlocked(true);
@@ -104,38 +124,48 @@ const App: React.FC = () => {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen">
+      <div className="min-h-screen bg-background dark:bg-dark-background text-on-surface dark:text-dark-on-surface">
         <Header view={view} onSetView={setView} onSearch={setSearchQuery} />
 
-        <main className="container mx-auto px-6 py-10 max-w-7xl">
+        <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-10 max-w-7xl">
           {/* Dashboard Header */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12 animate-fade-in">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8 sm:mb-12 animate-fade-in">
             <div className="space-y-1">
-              <h2 className="text-4xl font-black tracking-tight text-on-surface dark:text-dark-on-surface">
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
                 {view === 'notes' ? (isVaultUnlocked ? 'Secret Vault' : 'General Notes') : 'Recycle Bin'}
               </h2>
-              <p className="text-on-surface-variant font-bold uppercase tracking-widest text-xs opacity-60 italic">
+              <p className="text-on-surface-variant dark:text-dark-on-surface-variant font-bold uppercase tracking-widest text-[10px] sm:text-xs opacity-60 italic">
                 {searchQuery ? `Searching for "${searchQuery}"` : (view === 'notes' ? 'Your personal knowledge vault' : 'Recently deleted memories')}
               </p>
             </div>
             
-            <button 
-              onClick={handleVaultClick}
-              className={`flex items-center gap-3 px-6 py-3 rounded-2xl font-black text-sm transition-all duration-500 shadow-lg ${
-                isVaultUnlocked 
-                ? 'bg-purple-600 text-white shadow-purple-500/30' 
-                : 'glass hover:bg-primary/10 text-on-surface'
-              }`}
-            >
-              <div className={`p-1.5 rounded-lg bg-white/20 ${isVaultUnlocked ? 'animate-pulse' : ''}`}>
-                <LockIcon className="w-4 h-4" />
-              </div>
-              {isVaultUnlocked ? 'Lock Vault' : 'Unlock Vault'}
-            </button>
+            <div className="flex flex-row items-center gap-2 sm:gap-4 w-full md:w-auto">
+              <button 
+                onClick={handleExport}
+                className="flex-1 md:flex-none glass-effect px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-primary/10 transition-all border border-border dark:border-dark-border"
+                title="Backup notes to JSON"
+              >
+                Export
+              </button>
+              
+              <button 
+                onClick={handleVaultClick}
+                className={`flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-2.5 rounded-2xl font-black text-xs sm:text-sm transition-all duration-500 shadow-lg ${
+                  isVaultUnlocked 
+                  ? 'bg-purple-600 text-white shadow-purple-500/30' 
+                  : 'bg-white/70 dark:bg-dark-surface/70 backdrop-blur-md border border-border dark:border-dark-border text-on-surface dark:text-dark-on-surface hover:bg-primary/10'
+                }`}
+              >
+                <div className={`p-1 hidden sm:block ${isVaultUnlocked ? 'animate-pulse' : ''}`}>
+                  {isVaultUnlocked ? <LockOpenIcon className="w-4 h-4" /> : <LockIcon className="w-4 h-4" />}
+                </div>
+                {isVaultUnlocked ? 'Lock Vault' : 'Unlock Vault'}
+              </button>
+            </div>
           </div>
 
           {error && (
-            <div className="message message-error mb-8 shadow-2xl relative">
+            <div className="fixed top-6 right-6 p-4 rounded-2xl shadow-2xl bg-red-50 dark:bg-red-900/80 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-100 flex items-center gap-3 animate-slide-right z-[200]">
               <span className="font-black text-xl">⚠️</span>
               <p className="font-bold">{error}</p>
               <button onClick={() => setError('')} className="ml-4 opacity-40 hover:opacity-100">×</button>
@@ -145,7 +175,7 @@ const App: React.FC = () => {
           {view === 'notes' && !searchQuery && <Statistics stats={statistics} />}
 
           {filteredNotes.length > 0 ? (
-            <div className="notes-grid animate-slide-up">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 animate-slide-up">
               {filteredNotes.map(note => (
                 <NoteCard
                   key={note.id} note={note}
@@ -158,22 +188,37 @@ const App: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-32 text-center animate-fade-in opacity-40">
-              <div className="w-24 h-24 bg-border dark:bg-dark-border rounded-full flex items-center justify-center mb-6 text-4xl">📭</div>
-              <p className="text-xl font-black italic">
+            <div className="flex flex-col items-center justify-center py-20 sm:py-32 text-center animate-fade-in">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 bg-surface dark:bg-dark-surface rounded-full flex items-center justify-center mb-6 text-4xl shadow-card border border-border dark:border-dark-border">
+                {searchQuery ? '🔍' : (view === 'trash' ? '♻️' : '✍️')}
+              </div>
+              <h3 className="text-xl sm:text-2xl font-black text-on-surface dark:text-dark-on-surface italic">
                 {searchQuery ? 'Nothing found in the void...' : (view === 'trash' ? 'The archive is clean.' : 'Start your story today.')}
+              </h3>
+              <p className="mt-2 text-on-surface-variant dark:text-dark-on-surface-variant font-medium max-w-xs mx-auto text-sm sm:text-base">
+                {searchQuery ? 'Try searching for something else or clear the filter.' : (view === 'trash' ? 'Deleted notes will appear here.' : 'Tap the floating "+" button to capture your thoughts!')}
               </p>
             </div>
           )}
         </main>
 
+        {/* Improved FAB - Create Note Button */}
         <button
           onClick={() => { setEditingNote(null); setIsEditorOpen(true); }}
-          className="fab group"
-          aria-label="Create new story"
+          className={`fixed bottom-6 right-6 sm:bottom-10 sm:right-10 z-[100] flex items-center group
+                     bg-gradient-to-br from-primary to-primary-dark text-white rounded-full 
+                     shadow-[0_8px_32px_rgba(99,102,241,0.5)] transition-all duration-500 
+                     hover:shadow-[0_12px_48px_rgba(99,102,241,0.6)] hover:scale-110 active:scale-95
+                     p-4 sm:p-5 ${filteredNotes.length === 0 ? 'animate-pulse' : ''}`}
+          aria-label="Create new note"
         >
-          <div className="group-hover:rotate-90 transition-transform duration-500">
-            <PlusIcon />
+          <div className="flex items-center">
+            <div className="group-hover:rotate-90 transition-transform duration-500 flex items-center justify-center">
+              <PlusIcon />
+            </div>
+            <span className="max-w-0 overflow-hidden group-hover:max-w-xs group-hover:ml-3 transition-all duration-500 whitespace-nowrap font-black uppercase tracking-widest text-xs sm:text-sm">
+              Create Note
+            </span>
           </div>
         </button>
 
@@ -191,7 +236,9 @@ const App: React.FC = () => {
           />
         )}
 
-        {showTutorial && <TutorialModal onClose={() => { localStorage.setItem('tutorialSeen', 'true'); setShowTutorial(false); }} />}
+        {showTutorial && (
+          <TutorialModal onClose={() => { localStorage.setItem('tutorialSeen', 'true'); setShowTutorial(false); }} />
+        )}
       </div>
     </ErrorBoundary>
   );

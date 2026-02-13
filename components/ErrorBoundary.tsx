@@ -19,64 +19,63 @@ interface State {
  * Error boundary component to catch React errors
  */
 class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
-    super(props);
-    this.state = {
-      hasError: false,
-      error: null,
-    };
-  }
+  public state: State = {
+    hasError: false,
+    error: null,
+  };
 
   static getDerivedStateFromError(error: Error): State {
-    // Update state so the next render will show the fallback UI
     return {
       hasError: true,
       error,
     };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    // Log error to console for debugging
+  public componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     console.error('Error caught by ErrorBoundary:', error, errorInfo);
   }
 
-  handleReset = (): void => {
-    // Reset error state
+  private handleReset = (): void => {
     this.setState({
       hasError: false,
       error: null,
     });
   };
 
-  render() {
+  public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-background dark:bg-dark-background flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-surface dark:bg-dark-surface rounded-lg shadow-xl p-6 text-center">
-            <div className="text-6xl mb-4">⚠️</div>
-            <h1 className="text-2xl font-bold text-on-surface dark:text-dark-on-surface mb-2">
-              Oops! Something went wrong
+        <div className="min-h-screen bg-background dark:bg-dark-background flex items-center justify-center p-6 sm:p-10">
+          <div className="max-w-md w-full bg-white/70 dark:bg-dark-surface/70 backdrop-blur-xl border border-white/30 dark:border-white/10 rounded-[2.5rem] shadow-glass p-8 sm:p-10 text-center animate-scale-in">
+            <div className="w-24 h-24 bg-red-100 dark:bg-red-900/30 rounded-[2rem] flex items-center justify-center mx-auto mb-8 text-red-500 animate-float border border-red-200 dark:border-red-800">
+               <span className="text-5xl">⚠️</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black text-on-surface dark:text-dark-on-surface mb-4 tracking-tight leading-tight">
+              A slight disturbance in the vault
             </h1>
-            <p className="text-on-surface-variant dark:text-dark-on-surface-variant mb-4">
-              The application encountered an unexpected error. Don't worry, your notes are safe!
+            <p className="text-on-surface-variant dark:text-dark-on-surface-variant mb-8 font-medium leading-relaxed">
+              Something unexpected happened, but your notes are safe. Let's get you back on track.
             </p>
             {this.state.error && (
-              <div className="error-message text-left text-sm mb-4">
-                <strong>Error:</strong> {this.state.error.message}
+              <div className="p-4 bg-red-50 dark:bg-black/20 rounded-2xl text-left text-xs font-bold text-red-600 dark:text-red-400 mb-8 border border-red-100 dark:border-red-900 overflow-hidden text-ellipsis">
+                <span className="opacity-50 uppercase tracking-widest block mb-1">Diagnostic Detail:</span>
+                {this.state.error.message}
               </div>
             )}
-            <button
-              onClick={this.handleReset}
-              className="px-6 py-3 bg-primary text-white font-semibold rounded-md hover:bg-primary-dark transition-colors"
-            >
-              Try Again
-            </button>
-            <button
-              onClick={() => window.location.reload()}
-              className="ml-2 px-6 py-3 bg-gray-200 dark:bg-gray-700 text-on-surface dark:text-dark-on-surface font-semibold rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-            >
-              Reload App
-            </button>
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={this.handleReset}
+                className="w-full py-4 bg-gradient-to-r from-primary to-primary-dark text-white font-black rounded-2xl shadow-lg shadow-primary/20 hover:scale-[1.03] active:scale-[0.97] transition-all"
+              >
+                Restore Session
+              </button>
+              <button
+                onClick={() => window.location.reload()}
+                className="w-full py-4 bg-white/50 dark:bg-black/20 text-on-surface-variant dark:text-dark-on-surface-variant font-bold rounded-2xl border border-border dark:border-dark-border hover:bg-white dark:hover:bg-black/30 transition-all"
+              >
+                Full Reload
+              </button>
+            </div>
           </div>
         </div>
       );

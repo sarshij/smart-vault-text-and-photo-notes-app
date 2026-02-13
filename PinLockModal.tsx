@@ -73,34 +73,47 @@ const PinLockModal: React.FC<PinLockModalProps> = ({ mode, currentPin, onClose, 
     );
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-content max-w-sm p-10 text-center" onClick={e => e.stopPropagation()}>
-                <div className="w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center mx-auto mb-6 text-primary animate-pulse-soft">
+        <div 
+            className="fixed inset-0 z-[110] flex items-center justify-center p-4 backdrop-blur-md bg-black/60 animate-fade-in" 
+            onClick={onClose}
+        >
+            <div 
+                className="bg-white dark:bg-dark-surface w-full max-w-sm p-8 sm:p-10 rounded-[2.5rem] shadow-2xl text-center animate-scale-in border border-white/20 relative"
+                onClick={e => e.stopPropagation()}
+            >
+                <div className="w-20 h-20 bg-primary/10 rounded-[2rem] flex items-center justify-center mx-auto mb-8 text-primary animate-pulse-soft border border-primary/20">
                     <LockIcon className="w-10 h-10" />
                 </div>
                 
-                <h2 className="text-2xl font-black text-on-surface dark:text-dark-on-surface">{title}</h2>
-                <p className="text-sm font-bold uppercase tracking-widest text-on-surface-variant/40 mt-2 h-6">
-                    {error || (isConfirming ? 'Please re-type to verify' : 'Type your 4-digit code')}
+                <h2 className="text-2xl font-black text-on-surface dark:text-dark-on-surface tracking-tight">{title}</h2>
+                <p className="text-xs font-black uppercase tracking-[0.2em] text-on-surface-variant/40 mt-3 h-6">
+                    {error || (isConfirming ? 'Verify your code' : 'Enter 4-digit code')}
                 </p>
 
                 <PinDisplay length={isConfirming ? confirmPin.length : pin.length} />
 
-                <div className="grid grid-cols-3 gap-6">
+                <div className="grid grid-cols-3 gap-4 sm:gap-6 max-w-[280px] mx-auto">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, ' ', 0, 'del'].map((key, i) => (
                         <button 
                             key={i} 
                             onClick={() => handleKeyPress(key.toString())}
                             disabled={key === ' '}
-                            className={`w-16 h-16 rounded-2xl text-2xl font-black transition-all flex items-center justify-center 
-                                ${key === ' ' ? 'opacity-0' : 'glass border-none hover:bg-primary hover:text-white hover:scale-110 active:scale-90 hover:shadow-lg'}`}
+                            className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl text-xl sm:text-2xl font-black transition-all flex items-center justify-center 
+                                ${key === ' ' ? 'opacity-0' : 'bg-on-surface-variant/5 hover:bg-primary hover:text-white hover:scale-110 active:scale-90 shadow-sm hover:shadow-primary/30'}`}
                         >
-                            {key === 'del' ? '⌫' : key}
+                            {key === 'del' ? (
+                                <svg className="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414A2 2 0 0010.828 19H20a2 2 0 002-2V7a2 2 0 00-2-2h-9.172a2 2 0 00-1.414.586L3 12z" />
+                                </svg>
+                            ) : key}
                         </button>
                     ))}
                 </div>
 
-                <button onClick={onClose} className="mt-10 text-xs font-black uppercase tracking-widest text-on-surface-variant/40 hover:text-danger hover:underline transition-all">
+                <button 
+                    onClick={onClose} 
+                    className="mt-10 px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest text-on-surface-variant/40 hover:text-red-500 hover:bg-red-500/5 transition-all"
+                >
                     Cancel Access
                 </button>
             </div>

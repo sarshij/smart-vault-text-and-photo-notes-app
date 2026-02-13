@@ -1,5 +1,6 @@
 /**
- * TutorialModal Component - Premium Onboarding Flow
+ * TutorialModal Component - Premium Onboarding Flow Refined
+ * Includes Cross button, Skip button, and Clickable dots
  * Built by SARSHIJ KARN
  */
 
@@ -36,55 +37,80 @@ const TutorialModal: React.FC<TutorialModalProps> = ({ onClose }) => {
             desc: "Import images and use our optional Gemini AI to transform them with words.",
             icon: "🪄",
             color: "from-secondary to-secondary-dark"
+        },
+        {
+            title: "Create Your First Note",
+            desc: "Look for the pulsing '+' button in the bottom right corner to start writing!",
+            icon: "➕",
+            color: "from-primary to-secondary"
         }
     ];
 
     const current = steps[step];
 
     return (
-        <div className="modal-overlay">
-            <div className="modal-content max-w-sm text-center p-0">
-                <div className={`h-40 bg-gradient-to-br ${current.color} flex items-center justify-center text-7xl transition-all duration-500`}>
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-0 sm:p-4 backdrop-blur-md bg-black/60 animate-fade-in">
+            <div 
+                className="bg-white dark:bg-dark-surface w-full max-w-md h-full sm:h-auto sm:max-h-[90vh] sm:rounded-3xl shadow-2xl animate-scale-in overflow-hidden relative flex flex-col"
+                onClick={e => e.stopPropagation()}
+            >
+                {/* Close (Cross) Button */}
+                <button 
+                    onClick={onClose}
+                    className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center bg-black/20 hover:bg-black/30 backdrop-blur-md rounded-full text-white text-2xl transition-all z-50 shadow-lg"
+                    aria-label="Close tutorial"
+                >
+                    &times;
+                </button>
+
+                <div className={`h-64 sm:h-56 bg-gradient-to-br ${current.color} flex items-center justify-center text-8xl sm:text-7xl transition-all duration-500 flex-shrink-0`}>
                     <span className="animate-float">{current.icon}</span>
                 </div>
                 
-                <div className="p-10 space-y-6">
-                    <div className="space-y-2">
-                        <h2 className="text-3xl font-black tracking-tight text-on-surface dark:text-dark-on-surface">
+                <div className="p-8 sm:p-10 space-y-8 flex-1 overflow-y-auto overflow-x-hidden">
+                    <div className="space-y-4">
+                        <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-on-surface dark:text-dark-on-surface leading-tight">
                             {current.title}
                         </h2>
-                        <p className="text-on-surface-variant dark:text-dark-on-surface-variant font-medium leading-relaxed">
+                        <p className="text-on-surface-variant dark:text-dark-on-surface-variant font-medium leading-relaxed text-lg sm:text-xl">
                             {current.desc}
                         </p>
                     </div>
 
-                    <div className="flex justify-center gap-2">
+                    {/* Progress Indicator Dots - Now Clickable */}
+                    <div className="flex justify-center gap-3">
                         {steps.map((_, i) => (
-                            <div key={i} className={`h-1.5 rounded-full transition-all duration-300 ${i === step ? 'w-8 bg-primary' : 'w-2 bg-border dark:bg-dark-border'}`}></div>
+                            <button 
+                                key={i} 
+                                onClick={() => setStep(i)}
+                                className={`h-2.5 rounded-full transition-all duration-500 ${i === step ? 'w-12 bg-primary shadow-lg shadow-primary/30' : 'w-2.5 bg-border dark:bg-dark-border hover:bg-primary/30'}`}
+                                aria-label={`Go to step ${i + 1}`}
+                            />
                         ))}
                     </div>
 
-                    <div className="pt-4">
+                    <div className="pt-4 flex flex-col gap-4">
                         {step < steps.length - 1 ? (
                             <button 
                                 onClick={() => setStep(step + 1)}
-                                className="btn-primary w-full"
+                                className="w-full py-4 sm:py-5 bg-gradient-to-r from-primary to-primary-dark text-white text-xl font-black rounded-2xl shadow-[0_8px_32px_rgba(99,102,241,0.4)] hover:scale-[1.02] active:scale-[0.98] transition-all"
                             >
                                 Next Step
                             </button>
                         ) : (
                             <button 
                                 onClick={onClose}
-                                className="btn-primary w-full animate-bounce-in"
+                                className="w-full py-4 sm:py-5 bg-gradient-to-r from-success to-emerald-600 text-white text-xl font-black rounded-2xl shadow-lg animate-bounce-in hover:scale-[1.02] active:scale-[0.98] transition-all"
                             >
-                                Let's Get Started
+                                Start Creating!
                             </button>
                         )}
+                        
                         <button 
                             onClick={onClose}
-                            className="text-xs font-bold uppercase tracking-widest text-on-surface-variant/40 mt-4 hover:text-on-surface transition-colors"
+                            className="text-sm sm:text-base font-black uppercase tracking-[0.2em] text-on-surface-variant/40 hover:text-primary transition-colors py-3"
                         >
-                            Skip Intro
+                            Skip Tutorial
                         </button>
                     </div>
                 </div>

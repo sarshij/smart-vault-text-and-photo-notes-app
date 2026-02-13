@@ -8,6 +8,8 @@ import type { GenerateContentResponse } from "@google/genai";
 const apiKey = typeof process !== 'undefined' && process.env?.API_KEY ? process.env.API_KEY : '';
 const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
 
+export const isAiAvailable = !!ai;
+
 export interface EditImageResult {
     editedImage?: {
         base64: string;
