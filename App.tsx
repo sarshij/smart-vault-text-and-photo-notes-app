@@ -125,7 +125,12 @@ const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <div className="min-h-screen bg-background dark:bg-dark-background text-on-surface dark:text-dark-on-surface">
-        <Header view={view} onSetView={setView} onSearch={setSearchQuery} />
+        <Header 
+          view={view} 
+          onSetView={setView} 
+          onSearch={setSearchQuery} 
+          onShowTutorial={() => setShowTutorial(true)} 
+        />
 
         <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-10 max-w-7xl">
           {/* Dashboard Header */}

@@ -140,19 +140,28 @@ const NoteEditor: React.FC<NoteEditorProps> = ({ noteToEdit, onSave, onClose, is
             >
               <PinIcon className="w-5 h-5 text-current" />
             </button>
-            {isVaultUnlocked && (
-              <button 
-                onClick={() => setIsHidden(!isHidden)} 
-                className={`p-2 rounded-xl transition-all ${isHidden ? 'bg-purple-100 dark:bg-purple-900/40 text-purple-600' : 'hover:bg-primary/10'}`}
-                title={isHidden ? "Unhide" : "Hide in Vault"}
-              >
-                {isHidden ? <EyeOffIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
-              </button>
-            )}
+            
+            <button 
+              onClick={() => setIsHidden(!isHidden)} 
+              className={`p-2 rounded-xl transition-all ${isHidden ? 'bg-purple-100 dark:bg-purple-900/40 text-purple-600 ring-2 ring-purple-500/30' : 'hover:bg-primary/10'}`}
+              title={isHidden ? "Visible only in Vault" : "Visible in General Section"}
+            >
+              {isHidden ? <EyeOffIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
+            </button>
+
+            <button 
+              onClick={() => fileInputRef.current?.click()} 
+              className="p-2 rounded-xl hover:bg-primary/10 transition-all text-primary"
+              title="Add Images"
+            >
+              <ImageIcon className="w-5 h-5 text-current" />
+            </button>
+            <input type="file" ref={fileInputRef} onChange={handleImageUpload} multiple accept="image/*" className="hidden" />
+
             <div className="relative">
               <button 
                 onClick={() => setShowColorPicker(!showColorPicker)} 
-                className="p-2 rounded-xl hover:bg-primary/10" 
+                className="p-2 rounded-xl hover:bg-primary/10 transition-all" 
                 style={{ color: color === '#ffffff' ? undefined : color }}
                 title="Change Color"
               >
@@ -244,13 +253,6 @@ const NoteEditor: React.FC<NoteEditorProps> = ({ noteToEdit, onSave, onClose, is
           <div className="space-y-4 pt-4 border-t border-border/50 dark:border-dark-border/50">
             <div className="flex items-center justify-between">
               <h4 className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-on-surface-variant/60">Visual Assets</h4>
-              <button 
-                onClick={() => fileInputRef.current?.click()} 
-                className="px-4 py-2 bg-white dark:bg-dark-surface border border-border dark:border-dark-border rounded-xl font-bold hover:bg-primary/5 transition-all text-sm flex items-center gap-2 shadow-sm"
-              >
-                <ImageIcon className="w-4 h-4 text-primary" /> Import Images
-              </button>
-              <input type="file" ref={fileInputRef} onChange={handleImageUpload} multiple accept="image/*" className="hidden" />
             </div>
 
             {images.length > 0 && (

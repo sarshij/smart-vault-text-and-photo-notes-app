@@ -16,32 +16,32 @@ const TutorialModal: React.FC<TutorialModalProps> = ({ onClose }) => {
     const steps = [
         {
             title: "Welcome to SmartVault",
-            desc: "The most beautiful way to store your thoughts, photos, and secrets.",
+            desc: "The most beautiful way to store your thoughts, photos, and secrets securely.",
             icon: "✨",
             color: "from-primary to-primary-dark"
         },
         {
-            title: "Swipe to Organize",
-            desc: "On mobile, swipe right to prioritize (pin) or left to archive (trash).",
-            icon: "👆",
-            color: "from-accent to-accent-dark"
-        },
-        {
-            title: "The Secure Vault",
-            desc: "Hide your most private notes behind a 4-digit PIN. Look for the lock icon.",
-            icon: "🔒",
+            title: "Privacy Your Way",
+            desc: "Use the 'Eye' icon in the top toolbar to hide notes instantly, even while creating them.",
+            icon: "👁️",
             color: "from-purple-500 to-purple-700"
         },
         {
-            title: "Magic AI Features",
-            desc: "Import images and use our optional Gemini AI to transform them with words.",
+            title: "Capture & Create",
+            desc: "Import images directly from the top toolbar and organize them with tags and colors.",
+            icon: "🖼️",
+            color: "from-accent to-accent-dark"
+        },
+        {
+            title: "Magic AI Enhance",
+            desc: "Transform your photos with optional Gemini AI. Just describe the change and watch the magic.",
             icon: "🪄",
             color: "from-secondary to-secondary-dark"
         },
         {
-            title: "Create Your First Note",
-            desc: "Look for the pulsing '+' button in the bottom right corner to start writing!",
-            icon: "➕",
+            title: "Stay Guided",
+            desc: "Need a refresher? Tap the '?' in the top header anytime to open this guide again.",
+            icon: "❓",
             color: "from-primary to-secondary"
         }
     ];
