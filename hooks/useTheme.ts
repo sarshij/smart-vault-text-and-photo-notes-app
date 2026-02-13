@@ -9,7 +9,8 @@ export const useTheme = (): [Theme, () => void] => {
       if (savedTheme) {
         return savedTheme;
       }
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      // Default to light mode for initial visit
+      return 'light';
     }
     return 'light';
   });
