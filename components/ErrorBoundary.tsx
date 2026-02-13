@@ -18,13 +18,13 @@ interface State {
 /**
  * Error boundary component to catch React errors
  */
-class ErrorBoundary extends Component<Props, State> {
+class ErrorBoundary extends React.Component<Props, State> {
   public state: State = {
     hasError: false,
     error: null,
   };
 
-  static getDerivedStateFromError(error: Error): State {
+  public static getDerivedStateFromError(error: Error): State {
     return {
       hasError: true,
       error,
@@ -42,7 +42,7 @@ class ErrorBoundary extends Component<Props, State> {
     });
   };
 
-  public render() {
+  public render(): React.ReactNode {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-background dark:bg-dark-background flex items-center justify-center p-6 sm:p-10">

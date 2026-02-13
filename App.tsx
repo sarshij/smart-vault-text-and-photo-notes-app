@@ -188,16 +188,31 @@ const App: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-20 sm:py-32 text-center animate-fade-in">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 bg-surface dark:bg-dark-surface rounded-full flex items-center justify-center mb-6 text-4xl shadow-card border border-border dark:border-dark-border">
+            <div className="flex flex-col items-center justify-center py-20 sm:py-32 md:py-48 text-center animate-fade-in relative overflow-hidden">
+              {/* Large Background Decoration for Empty State */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl -z-10" />
+              
+              <div className="w-24 h-24 sm:w-32 sm:h-32 bg-white/50 dark:bg-dark-surface/50 backdrop-blur-md rounded-[2.5rem] flex items-center justify-center mb-8 text-6xl shadow-glass border border-white/20 animate-float">
                 {searchQuery ? '🔍' : (view === 'trash' ? '♻️' : '✍️')}
               </div>
-              <h3 className="text-xl sm:text-2xl font-black text-on-surface dark:text-dark-on-surface italic">
-                {searchQuery ? 'Nothing found in the void...' : (view === 'trash' ? 'The archive is clean.' : 'Start your story today.')}
+              
+              <h3 className="text-2xl sm:text-4xl font-black text-on-surface dark:text-dark-on-surface tracking-tight mb-4">
+                {searchQuery ? 'Nothing found in the void' : (view === 'trash' ? 'The archive is clean' : 'Start your story today')}
               </h3>
-              <p className="mt-2 text-on-surface-variant dark:text-dark-on-surface-variant font-medium max-w-xs mx-auto text-sm sm:text-base">
-                {searchQuery ? 'Try searching for something else or clear the filter.' : (view === 'trash' ? 'Deleted notes will appear here.' : 'Tap the floating "+" button to capture your thoughts!')}
+              
+              <p className="text-on-surface-variant dark:text-dark-on-surface-variant font-bold max-w-sm mx-auto text-lg sm:text-xl leading-relaxed">
+                {searchQuery ? 'Try searching for something else or clear the filter.' : (view === 'trash' ? 'Your deleted notes will appear here temporarily.' : 'Tap the floating "+" button to capture your thoughts!')}
               </p>
+
+              {/* Large Screen Hint Arrow */}
+              {!searchQuery && view === 'notes' && (
+                <div className="hidden lg:flex absolute bottom-0 right-12 flex-col items-center animate-bounce text-primary/40 pointer-events-none">
+                  <span className="text-sm font-black uppercase tracking-[0.3em] mb-4 rotate-12">Capture here</span>
+                  <svg className="w-12 h-12 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                  </svg>
+                </div>
+              )}
             </div>
           )}
         </main>
@@ -207,17 +222,17 @@ const App: React.FC = () => {
           onClick={() => { setEditingNote(null); setIsEditorOpen(true); }}
           className={`fixed bottom-6 right-6 sm:bottom-10 sm:right-10 z-[100] flex items-center group
                      bg-gradient-to-br from-primary to-primary-dark text-white rounded-full 
-                     shadow-[0_8px_32px_rgba(99,102,241,0.5)] transition-all duration-500 
+                     shadow-[0_8px_32px_rgba(99,102,241,0.4)] transition-all duration-500 
                      hover:shadow-[0_12px_48px_rgba(99,102,241,0.6)] hover:scale-110 active:scale-95
-                     p-4 sm:p-5 ${filteredNotes.length === 0 ? 'animate-pulse' : ''}`}
+                     p-4 sm:p-5 ${filteredNotes.length === 0 ? 'animate-pulse ring-4 ring-primary/30 ring-offset-4 dark:ring-offset-dark-background shadow-[0_0_40px_rgba(99,102,241,0.6)]' : ''}`}
           aria-label="Create new note"
         >
           <div className="flex items-center">
-            <div className="group-hover:rotate-90 transition-transform duration-500 flex items-center justify-center">
+            <div className={`transition-transform duration-500 flex items-center justify-center ${filteredNotes.length === 0 ? 'scale-110' : 'group-hover:rotate-90'}`}>
               <PlusIcon />
             </div>
-            <span className="max-w-0 overflow-hidden group-hover:max-w-xs group-hover:ml-3 transition-all duration-500 whitespace-nowrap font-black uppercase tracking-widest text-xs sm:text-sm">
-              Create Note
+            <span className={`${filteredNotes.length === 0 ? 'max-w-xs ml-3' : 'max-w-0 group-hover:max-w-xs group-hover:ml-3'} overflow-hidden transition-all duration-700 whitespace-nowrap font-black uppercase tracking-widest text-xs sm:text-sm`}>
+              Create {filteredNotes.length === 0 && <span className="hidden sm:inline">First</span>} Note
             </span>
           </div>
         </button>
